@@ -1860,10 +1860,28 @@
                   {{ remitoEnDetalle().estado === 'Pendiente' ? '' : item.cantidad_devuelta }}
                 </td>
               </tr>
+              <tr style="background: #fdfaf9">
+                <td colspan="4" style="padding: 8px; text-align: right; border: 2px solid var(--color-principal); font-weight: bold">
+                  Total {{ categoria }}:
+                </td>
+                <td style="padding: 8px; text-align: center; border: 2px solid var(--color-principal); font-weight: bold">
+                  {{ totalesPorCategoria()[categoria].entregado }}
+                </td>
+                <td style="padding: 8px; text-align: center; border: 2px solid var(--color-principal); font-weight: bold">
+                  {{ remitoEnDetalle().estado === 'Pendiente' ? '' : totalesPorCategoria()[categoria].vendido }}
+                </td>
+                <td style="padding: 8px; text-align: center; border: 2px solid var(--color-principal); font-weight: bold">
+                  {{ remitoEnDetalle().estado === 'Pendiente' ? '' : totalesPorCategoria()[categoria].devuelto }}
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
       </div>
+
+      <p style="margin: 0 0 10px; text-align: right; font-size: 1.5em !important; font-weight: bold">
+        Total entregado: <strong>{{ totalEntregadoRemito() }}</strong> {{ configService.nombreProductoPlural }}
+      </p>
 
       <div style="margin-top: 30px; display: flex; justify-content: space-between">
         <div style="width: 45%; border-top: 1px dashed #000; padding-top: 10px">

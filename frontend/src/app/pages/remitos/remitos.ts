@@ -57,6 +57,26 @@ export class RemitosComponent {
   remitoEnDetalle = signal<any>(null);
   itemsEnDetalle = signal<any[]>([]);
   itemsAgrupados = signal<{ [key: string]: any[] }>({});
+
+  // Totales de piezas por sección para el remito (Adri: no contar a mano)
+  totalesPorCategoria = computed(() => {
+    const suma = (items: any[], campo: string) =>
+      items.reduce((s, it) => s + (Number(it[campo]) || 0), 0);
+    const res: { [cat: string]: { entregado: number; vendido: number; devuelto: number } } = {};
+    for (const [cat, items] of Object.entries(this.itemsAgrupados())) {
+      res[cat] = {
+        entregado: suma(items, 'cantidad_entregada'),
+        vendido: suma(items, 'cantidad_vendida'),
+        devuelto: suma(items, 'cantidad_devuelta'),
+      };
+    }
+    return res;
+  });
+
+  totalEntregadoRemito = computed(() =>
+    this.itemsEnDetalle().reduce((s, it) => s + (Number(it.cantidad_entregada) || 0), 0),
+  );
+
   modoImpresion = signal<'remito' | 'ticket' | ''>('');
   remitoEnEdicion = signal<any | null>(null);
 
