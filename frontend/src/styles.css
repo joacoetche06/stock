@@ -356,6 +356,11 @@ select.input-form:-moz-focusring {
     visibility: hidden;
   }
 
+  /* 3b. El sidebar fuera del flujo (si no, ocupa lugar invisible) */
+  .sidebar {
+    display: none !important;
+  }
+
   /* 4. Mostramos SOLO el interior de los tickets */
   #zona-impresion,
   #zona-impresion *,

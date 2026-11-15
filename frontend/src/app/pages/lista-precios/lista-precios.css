@@ -94,6 +94,12 @@ tr.sin-precio td {
 }
 
 @media print {
+  /* Sacar del flujo todo lo que no es la zona de impresión
+     (visibility:hidden deja el espacio y genera hojas en blanco) */
+  .lista-precios > :not(#zona-impresion) {
+    display: none !important;
+  }
+
   .imp-titulo {
     font-size: 22px;
     margin: 0 0 4px;
