@@ -54,6 +54,14 @@ export class RemitoService {
     return this.http.put(`${this.apiUrl}/${id}/reabrir`, {});
   }
 
+  getLiquidacionRemito(id: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/${id}/liquidacion`);
+  }
+
+  editarLiquidacion(id: number, payload: { items: any[]; comision: number }): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${id}/editar-liquidacion`, payload);
+  }
+
   editarRemito(id: number, datos: any) {
     return this.http.put(`${this.apiUrl}/${id}`, datos);
   }

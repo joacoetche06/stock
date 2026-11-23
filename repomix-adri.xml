@@ -387,152 +387,6 @@ export class EtiquetasComponent {
 }
 </file>
 
-<file path="frontend/src/app/pages/lista-precios/lista-precios.css">
-.lista-precios {
-  max-width: 1000px;
-}
-
-.ayuda {
-  margin-top: 0;
-  color: #555;
-}
-
-.origen {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 20px 0 12px;
-}
-
-.opcion {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border: 2px solid var(--color-secundario);
-  border-radius: 8px;
-  background: var(--color-blanco);
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.opcion.activa {
-  border-color: var(--color-principal);
-}
-
-.selector-remito select {
-  font-size: 18px;
-  padding: 10px;
-  min-width: 420px;
-  max-width: 100%;
-  border-radius: 6px;
-}
-
-.tip {
-  font-size: 15px;
-  color: #666;
-  margin: 8px 0 0;
-}
-
-.acciones {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 24px 0 12px;
-}
-
-.resumen {
-  margin-right: auto;
-}
-
-.acciones button {
-  padding: 12px 20px;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  color: white;
-}
-
-.btn-pdf {
-  background: var(--color-texto);
-}
-
-.btn-celu {
-  background: var(--color-principal);
-}
-
-
-.aviso {
-  background: #fff3cd;
-  border: 1px solid #ffe08a;
-  padding: 10px 14px;
-  border-radius: 6px;
-}
-
-tr.sin-precio td {
-  background: #fff3cd;
-}
-
-/* La zona de impresión no se ve en pantalla; printToPDF usa @media print */
-@media screen {
-  #zona-impresion {
-    display: none;
-  }
-}
-
-@media print {
-  .imp-titulo {
-    font-size: 22px;
-    margin: 0 0 4px;
-  }
-
-  .imp-sub {
-    font-size: 14px !important;
-    margin: 0 0 12px;
-    color: #555;
-  }
-
-  .imp-tabla {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 14px;
-    table-layout: fixed;
-  }
-
-  .imp-categoria {
-    text-align: left;
-    font-size: 18px;
-    padding: 6px 8px !important;
-    border-bottom: 2px solid #333;
-    background: none !important;
-    color: #000 !important;
-  }
-
-  .imp-tabla td {
-    border-bottom: 1px solid #ddd;
-    font-size: 17px;
-  }
-
-  .imp-codigo {
-    font-weight: bold;
-    width: 13%;
-  }
-
-  .imp-precio {
-    text-align: right;
-    width: 20%;
-    border-right: 2px solid #999;
-  }
-
-  .imp-tabla td.imp-precio:last-child {
-    border-right: none;
-  }
-}
-</file>
-
 <file path="frontend/src/app/pages/productos/productos.css">
 
 </file>
@@ -1023,6 +877,158 @@ Los tres se setean automáticamente desde `config.json` al iniciar.
 | `adri`         | Instalación de Chicas de Buenos Aires    |
 
 Cada cliente nuevo debería tener su propia rama: `git checkout -b cliente-nombre`.
+</file>
+
+<file path="frontend/src/app/pages/lista-precios/lista-precios.css">
+.lista-precios {
+  max-width: 1000px;
+}
+
+.ayuda {
+  margin-top: 0;
+  color: #555;
+}
+
+.origen {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0 12px;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 2px solid var(--color-secundario);
+  border-radius: 8px;
+  background: var(--color-blanco);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.opcion.activa {
+  border-color: var(--color-principal);
+}
+
+.selector-remito select {
+  font-size: 18px;
+  padding: 10px;
+  min-width: 420px;
+  max-width: 100%;
+  border-radius: 6px;
+}
+
+.tip {
+  font-size: 15px;
+  color: #666;
+  margin: 8px 0 0;
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 24px 0 12px;
+}
+
+.resumen {
+  margin-right: auto;
+}
+
+.acciones button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  color: white;
+}
+
+.btn-pdf {
+  background: var(--color-texto);
+}
+
+.btn-celu {
+  background: var(--color-principal);
+}
+
+
+.aviso {
+  background: #fff3cd;
+  border: 1px solid #ffe08a;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+
+tr.sin-precio td {
+  background: #fff3cd;
+}
+
+/* La zona de impresión no se ve en pantalla; printToPDF usa @media print */
+@media screen {
+  #zona-impresion {
+    display: none;
+  }
+}
+
+@media print {
+  /* Sacar del flujo todo lo que no es la zona de impresión
+     (visibility:hidden deja el espacio y genera hojas en blanco) */
+  .lista-precios > :not(#zona-impresion) {
+    display: none !important;
+  }
+
+  .imp-titulo {
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+
+  .imp-sub {
+    font-size: 14px !important;
+    margin: 0 0 12px;
+    color: #555;
+  }
+
+  .imp-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+    table-layout: fixed;
+  }
+
+  .imp-categoria {
+    text-align: left;
+    font-size: 18px;
+    padding: 6px 8px !important;
+    border-bottom: 2px solid #333;
+    background: none !important;
+    color: #000 !important;
+  }
+
+  .imp-tabla td {
+    border-bottom: 1px solid #ddd;
+    font-size: 17px;
+  }
+
+  .imp-codigo {
+    font-weight: bold;
+    width: 13%;
+  }
+
+  .imp-precio {
+    text-align: right;
+    width: 20%;
+    border-right: 2px solid #999;
+  }
+
+  .imp-tabla td.imp-precio:last-child {
+    border-right: none;
+  }
+}
 </file>
 
 <file path="frontend/src/app/pages/lista-precios/lista-precios.html">
@@ -2412,6 +2418,14 @@ export class RemitoService {
     return this.http.put(`${this.apiUrl}/${id}/reabrir`, {});
   }
 
+  getLiquidacionRemito(id: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/${id}/liquidacion`);
+  }
+
+  editarLiquidacion(id: number, payload: { items: any[]; comision: number }): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${id}/editar-liquidacion`, payload);
+  }
+
   editarRemito(id: number, datos: any) {
     return this.http.put(`${this.apiUrl}/${id}`, datos);
   }
@@ -3587,6 +3601,11 @@ select.input-form:-moz-focusring {
     visibility: hidden;
   }
 
+  /* 3b. El sidebar fuera del flujo (si no, ocupa lugar invisible) */
+  .sidebar {
+    display: none !important;
+  }
+
   /* 4. Mostramos SOLO el interior de los tickets */
   #zona-impresion,
   #zona-impresion *,
@@ -4359,7 +4378,7 @@ app.get("/api/vendedores/:id/pendientes", async (req, res) => {
   try {
     const filas = await db.all(
       `SELECT r.id as remito_id, r.fecha_salida,
-              ri.producto_id, p.codigo, p.nombre,
+              ri.producto_id, p.codigo, p.nombre, p.categoria,
               CASE WHEN ri.precio > 0 THEN ri.precio ELSE p.precio END as precio,
               (ri.cantidad_entregada - ri.cantidad_vendida - ri.cantidad_devuelta) as pendiente
        FROM Remitos r
@@ -4380,6 +4399,7 @@ app.get("/api/vendedores/:id/pendientes", async (req, res) => {
           producto_id: f.producto_id,
           codigo: f.codigo,
           nombre: f.nombre,
+          categoria: f.categoria,
           precio: f.precio,
           pendiente: f.pendiente,
         });
@@ -4918,47 +4938,63 @@ app.put("/api/remitos/:id/pagar", async (req, res) => {
   }
 });
 
+
+// ============================================================
+// LIQUIDACIÓN: helpers compartidos por reabrir y editar
+// ============================================================
+
+// Devoluciones parciales activas de un remito, por producto
+async function parcialesRemito(remitoId: number | string): Promise<Record<number, number>> {
+  const filas = await db.all(
+    `SELECT di.producto_id, SUM(di.cantidad) as cant
+     FROM DevolucionItems di JOIN Devoluciones d ON d.id = di.devolucion_id
+     WHERE di.remito_id = ? AND d.estado = 'Activa'
+     GROUP BY di.producto_id`,
+    [remitoId],
+  );
+  const mapa: Record<number, number> = {};
+  for (const f of filas) mapa[f.producto_id] = f.cant;
+  return mapa;
+}
+
+// Deshace el movimiento de stock de la liquidación. No toca las devoluciones parciales
+// ni la cabecera del remito. Se llama dentro de una transacción ya abierta.
+async function deshacerItemsLiquidacion(remitoId: number | string) {
+  const items = await db.all(
+    `SELECT producto_id, cantidad_devuelta, cantidad_vendida
+     FROM Remitos_Items WHERE remito_id = ?`,
+    [remitoId],
+  );
+  const parcialMap = await parcialesRemito(remitoId);
+  for (const it of items) {
+    const parcial = Math.min(parcialMap[it.producto_id] || 0, it.cantidad_devuelta);
+    const devLiquidacion = it.cantidad_devuelta - parcial;
+    await db.run(
+      `UPDATE Productos SET stock_disponible = stock_disponible - ?, stock_real = stock_real + ? WHERE id = ?`,
+      [devLiquidacion, it.cantidad_vendida, it.producto_id],
+    );
+    await db.run(
+      `UPDATE Remitos_Items SET cantidad_devuelta = ?, cantidad_vendida = 0 WHERE remito_id = ? AND producto_id = ?`,
+      [parcial, remitoId, it.producto_id],
+    );
+  }
+}
+
 // REABRIR UNA LIQUIDACIÓN YA CERRADA (revierte el movimiento de stock)
 app.put("/api/remitos/:id/reabrir", async (req, res) => {
   const remitoId = req.params.id;
+  let enTransaccion = false;
   try {
-    const cab = await db.get(`SELECT id, estado FROM Remitos WHERE id = ?`, [
-      remitoId,
-    ]);
+    const cab = await db.get(`SELECT id, estado FROM Remitos WHERE id = ?`, [remitoId]);
     if (!cab) return res.status(404).json({ error: "Remito no encontrado." });
     if (cab.estado !== "Cerrado")
       return res.status(400).json({ error: "El remito no está cerrado." });
 
     await db.run("BEGIN TRANSACTION");
+    enTransaccion = true;
 
-    const items = await db.all(
-      `SELECT producto_id, cantidad_devuelta, cantidad_vendida
-       FROM Remitos_Items WHERE remito_id = ?`,
-      [remitoId],
-    );
-    const parciales = await db.all(
-      `SELECT di.producto_id, SUM(di.cantidad) as cant
-       FROM DevolucionItems di JOIN Devoluciones d ON d.id = di.devolucion_id
-       WHERE di.remito_id = ? AND d.estado = 'Activa'
-       GROUP BY di.producto_id`,
-      [remitoId],
-    );
-    const parcialMap: Record<number, number> = {};
-    for (const p of parciales) parcialMap[p.producto_id] = p.cant;
-
-    for (const it of items) {
-      // Solo se revierte lo de la liquidación; las devoluciones parciales se mantienen
-      const parcial = Math.min(parcialMap[it.producto_id] || 0, it.cantidad_devuelta);
-      const devLiquidacion = it.cantidad_devuelta - parcial;
-      await db.run(
-        `UPDATE Productos SET stock_disponible = stock_disponible - ?, stock_real = stock_real + ? WHERE id = ?`,
-        [devLiquidacion, it.cantidad_vendida, it.producto_id],
-      );
-      await db.run(
-        `UPDATE Remitos_Items SET cantidad_devuelta = ?, cantidad_vendida = 0 WHERE remito_id = ? AND producto_id = ?`,
-        [parcial, remitoId, it.producto_id],
-      );
-    }
+    // Solo se revierte lo de la liquidación; las devoluciones parciales se mantienen
+    await deshacerItemsLiquidacion(remitoId);
 
     // Los pagos NO se borran: quedan en la tabla Pagos y se recuperan al volver a cerrar.
     // Si era de cuenta corriente, lo que tenía aplicado vuelve a la bolsa (se recalcula solo).
@@ -4970,10 +5006,108 @@ app.put("/api/remitos/:id/reabrir", async (req, res) => {
     await db.run("COMMIT");
     res.json({ mensaje: "Remito reabierto correctamente." });
   } catch (error: any) {
-    await db.run("ROLLBACK");
-    res
-      .status(500)
-      .json({ error: error.message || "Error al reabrir el remito." });
+    if (enTransaccion) await db.run("ROLLBACK");
+    res.status(500).json({ error: error.message || "Error al reabrir el remito." });
+  }
+});
+
+// DATOS DE UNA LIQUIDACIÓN CERRADA (para precargar el modal de edición)
+app.get("/api/remitos/:id/liquidacion", async (req, res) => {
+  try {
+    const cab = await db.get(
+      `SELECT id, estado, comision, total_rendir FROM Remitos WHERE id = ?`,
+      [req.params.id],
+    );
+    if (!cab) return res.status(404).json({ error: "Remito no encontrado." });
+    if (cab.estado !== "Cerrado")
+      return res.status(400).json({ error: "Este remito no está liquidado." });
+
+    const items = await db.all(
+      `SELECT ri.producto_id, ri.cantidad_entregada, ri.cantidad_vendida, ri.cantidad_devuelta,
+              CASE WHEN ri.precio > 0 THEN ri.precio ELSE p.precio END as precio,
+              p.nombre, p.codigo, p.categoria, p.material
+       FROM Remitos_Items ri JOIN Productos p ON ri.producto_id = p.id
+       WHERE ri.remito_id = ?`,
+      [req.params.id],
+    );
+    const parcialMap = await parcialesRemito(req.params.id);
+
+    res.json({
+      comision: cab.comision,
+      total_rendir: cab.total_rendir,
+      items: items.map((it: any) => {
+        const previa = Math.min(parcialMap[it.producto_id] || 0, it.cantidad_devuelta);
+        return { ...it, devuelta_previa: previa, devuelta_liquidacion: it.cantidad_devuelta - previa };
+      }),
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Error al obtener la liquidación." });
+  }
+});
+
+// EDITAR UNA LIQUIDACIÓN CERRADA (deshace y vuelve a liquidar en una sola transacción)
+app.put("/api/remitos/:id/editar-liquidacion", async (req, res) => {
+  const remitoId = Number(req.params.id);
+  const { items, comision } = req.body;
+  let enTransaccion = false;
+  try {
+    const cab = await db.get(`SELECT estado FROM Remitos WHERE id = ?`, [remitoId]);
+    if (!cab) return res.status(404).json({ error: "Remito no encontrado." });
+    if (cab.estado !== "Cerrado")
+      return res.status(400).json({ error: "Este remito no está liquidado." });
+
+    const com = Number(comision);
+    if (!(com >= 0 && com <= 100))
+      return res.status(400).json({ error: "La comisión tiene que estar entre 0 y 100." });
+
+    const devMap: Record<number, number> = {};
+    for (const it of items || []) devMap[it.producto_id] = Number(it.cantidad_devuelta) || 0;
+
+    // Si algo pasa de "devuelto" a "vendido", esa pieza tiene que seguir en el local
+    const actuales = await db.all(
+      `SELECT ri.producto_id, ri.cantidad_entregada, ri.cantidad_devuelta, p.codigo, p.stock_disponible
+       FROM Remitos_Items ri JOIN Productos p ON p.id = ri.producto_id
+       WHERE ri.remito_id = ?`,
+      [remitoId],
+    );
+    const parcialMap = await parcialesRemito(remitoId);
+    const faltantes: string[] = [];
+    for (const it of actuales) {
+      const parcial = Math.min(parcialMap[it.producto_id] || 0, it.cantidad_devuelta);
+      const devAntes = it.cantidad_devuelta - parcial;
+      const devAhora = Math.min(Math.max(devMap[it.producto_id] || 0, 0), it.cantidad_entregada - parcial);
+      const delta = devAhora - devAntes;
+      if (delta < 0 && it.stock_disponible + delta < 0) {
+        faltantes.push(`${it.codigo} (hay ${it.stock_disponible} en el local)`);
+      }
+    }
+    if (faltantes.length > 0) {
+      return res.status(400).json({
+        error: `No se puede pasar a vendido algo que ya no está en el local: ${faltantes.join(", ")}. Seguramente salió en otro remito.`,
+      });
+    }
+
+    await db.run("BEGIN TRANSACTION");
+    enTransaccion = true;
+
+    await deshacerItemsLiquidacion(remitoId);
+    const total = await cerrarItemsRemito(remitoId, devMap, com);
+
+    // Sigue Cerrado y con la misma fecha_liquidacion: no cambia de lugar en la cuenta corriente.
+    // Los pagos no se tocan; la cuenta corriente se recalcula sola.
+    await db.run(
+      `UPDATE Remitos SET comision=?, total_rendir=?,
+       abonado=(SELECT COALESCE(SUM(monto),0) FROM Pagos WHERE remito_id=Remitos.id)
+       WHERE id=?`,
+      [com, total, remitoId],
+    );
+
+    await db.run("COMMIT");
+    res.json({ mensaje: "Liquidación corregida.", total_rendir: total });
+  } catch (error: any) {
+    if (enTransaccion) await db.run("ROLLBACK");
+    console.error(error);
+    res.status(500).json({ error: error.message || "Error al editar la liquidación." });
   }
 });
 
@@ -5457,7 +5591,7 @@ app.listen(PORT, "127.0.0.1", () => {
             >
               💰 Cobrar
             </button>
-            <button *ngIf="r.estado === 'Cerrado'" (click)="reabrirRemito(r)" class="btn btn-advertencia" style="padding: 6px 10px">↩️ Reabrir</button>
+            <button *ngIf="r.estado === 'Cerrado'" (click)="abrirEdicionLiquidacion(r)" class="btn btn-editar" style="padding: 6px 10px">✏️ Editar liquidación</button>
             <button
               *ngIf="r.estado === 'Pendiente'"
               (click)="editarRemitoHistorico(r)"
@@ -5596,7 +5730,7 @@ app.listen(PORT, "127.0.0.1", () => {
           ❌ Cancelar
         </button>
         <button (click)="guardarRemitoFinal()" class="btn btn-exito" style="flex-grow: 1">
-          💾 {{ remitoEnEdicion() ? 'GUARDAR CAMBIOS' : 'CONFIRMAR Y GUARDAR REMITO' }}
+                  {{ editandoLiquidacion() ? '💾 Guardar cambios' : '✔ Confirmar e Imprimir Ticket' }}
         </button>
       </div>
     </div>
@@ -5644,7 +5778,7 @@ app.listen(PORT, "127.0.0.1", () => {
       "
     >
       <h2 style="margin: 0; color: var(--color-principal); font-size: 1.6em">
-        Cerrar Remito - Rendición
+        {{ editandoLiquidacion() ? 'Editar Liquidación - Remito #' + remitoLiquidacion().id : 'Cerrar Remito - Rendición' }}
       </h2>
       <span style="font-size: 1.2em; font-weight: bold; color: #495057"
         >{{ nombreVendedor | titlecase }}: {{ remitoLiquidacion().vendedor }}</span
@@ -5664,6 +5798,9 @@ app.listen(PORT, "127.0.0.1", () => {
       "
     >
       <strong style="font-size: 1.1em; color: #343a40">Porcentaje de Comisión (%):</strong>
+      <div *ngIf="editandoLiquidacion()" style="color: #6c757d; margin-top: 6px">
+        Antes: $ {{ totalLiquidacionOriginal | number: '1.0-0' }}
+      </div>
       <input
         type="number"
         [(ngModel)]="comisionPorcentaje"
@@ -5960,22 +6097,43 @@ app.listen(PORT, "127.0.0.1", () => {
 
     <!-- Paso 3: cargar devoluciones por código -->
     <h3 style="color: #343a40; margin: 10px 0">3. Cargá lo que te devolvió (por código)</h3>
+    <p *ngIf="gruposLiquidacion().length > 0" style="color: #6c757d; margin: 0 0 10px">
+      Elegí la categoría, escribí el número y apretá <b>Enter</b>: suma 1 devuelto y queda listo
+      para el siguiente.
+    </p>
     <p *ngIf="gruposLiquidacion().length === 0" style="color: #6c757d">
       Seleccioná remitos arriba para ver los códigos.
     </p>
 
     <!-- Buscador de devoluciones: solo códigos en calle de los remitos tildados -->
     <div (click)="$event.stopPropagation()" style="position: relative; margin-bottom: 16px">
-      <input
-        type="text"
-        placeholder="🔍 Buscar joya devuelta (código o nombre)..."
-        [ngModel]="busquedaDevolucion()"
-        (ngModelChange)="buscarDevolucion($event)"
-        (focus)="mostrarDropdownDevolucion.set(true)"
-        class="input-form"
-        style="width: 100%; box-sizing: border-box; font-size: 1.05em"
-        autocomplete="off"
-      />
+      <div style="display: flex; gap: 10px; width: 100%">
+        <select
+          id="categoria-devolucion"
+          class="input-form custom-select"
+          style="width: 35%; font-size: 1.05em"
+          [ngModel]="categoriaDevolucion()"
+          (ngModelChange)="categoriaDevolucion.set($event)"
+          [disabled]="gruposLiquidacion().length === 0"
+        >
+          <option value="">Todas las categorías</option>
+          <option *ngFor="let cat of categoriasLiquidacion()" [value]="cat">
+            {{ cat | titlecase }}
+          </option>
+        </select>
+        <input
+          id="busqueda-devolucion"
+          type="text"
+          placeholder="🔍 Número + Enter, o buscá por nombre..."
+          [ngModel]="busquedaDevolucion()"
+          (ngModelChange)="buscarDevolucion($event)"
+          (keydown.enter)="devolverPorEnter($event)"
+          (focus)="mostrarDropdownDevolucion.set(true)"
+          class="input-form"
+          style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; font-size: 1.05em"
+          autocomplete="off"
+        />
+      </div>
 
       <div
         *ngIf="mostrarDropdownDevolucion() && gruposFiltradosDevolucion().length > 0"
@@ -6043,8 +6201,18 @@ app.listen(PORT, "127.0.0.1", () => {
       </p>
     </div>
 
+    <p
+      *ngIf="categoriaDevolucion()"
+      style="background: #f1f3f5; border-radius: 6px; padding: 8px 12px; color: #495057"
+    >
+      Mostrando solo <b>{{ categoriaDevolucion() | titlecase }}</b> ({{
+        gruposVisiblesLiquidacion().length
+      }}
+      de {{ gruposLiquidacion().length }} códigos). El total de abajo incluye todo.
+    </p>
+
     <div
-      *ngFor="let g of gruposLiquidacion()"
+      *ngFor="let g of gruposVisiblesLiquidacion()"
       style="border: 1px solid #dee2e6; border-radius: 8px; margin-bottom: 14px; overflow: hidden"
     >
       <div
@@ -6060,7 +6228,7 @@ app.listen(PORT, "127.0.0.1", () => {
       >
         <span
           ><strong>{{ g.codigo }}</strong> — {{ g.nombre }}
-          <span style="opacity: 0.8">(en calle: {{ g.totalPendiente }})</span></span
+          <span style="opacity: 0.8">· {{ g.categoria | titlecase }} · en calle: {{ g.totalPendiente }}</span></span
         >
         <span style="display: flex; align-items: center; gap: 8px">
           Devuelto total:
@@ -6706,7 +6874,17 @@ app.listen(PORT, "127.0.0.1", () => {
     <h3 style="margin-top: 0; color: var(--color-texto)">
       Detalle del Remito #{{ remitoEnDetalle().id }} - {{ remitoEnDetalle().vendedor }}
     </h3>
-    <button (click)="cerrarDetalleYVolver()" class="btn btn-secundario">❌ Cerrar</button>
+    <div style="display: flex; gap: 8px">
+      <button
+        *ngIf="remitoEnDetalle().estado === 'Cerrado'"
+        (click)="reabrirRemito(remitoEnDetalle())"
+        class="btn btn-advertencia"
+        title="Deshace la liquidación entera para poder editar los productos del remito"
+      >
+        ↩️ Reabrir remito
+      </button>
+      <button (click)="cerrarDetalleYVolver()" class="btn btn-secundario">❌ Cerrar</button>
+    </div>
   </div>
 
   <div
@@ -6903,10 +7081,28 @@ app.listen(PORT, "127.0.0.1", () => {
                   {{ remitoEnDetalle().estado === 'Pendiente' ? '' : item.cantidad_devuelta }}
                 </td>
               </tr>
+              <tr style="background: #fdfaf9">
+                <td colspan="4" style="padding: 8px; text-align: right; border: 2px solid var(--color-principal); font-weight: bold">
+                  Total {{ categoria }}:
+                </td>
+                <td style="padding: 8px; text-align: center; border: 2px solid var(--color-principal); font-weight: bold">
+                  {{ totalesPorCategoria()[categoria].entregado }}
+                </td>
+                <td style="padding: 8px; text-align: center; border: 2px solid var(--color-principal); font-weight: bold">
+                  {{ remitoEnDetalle().estado === 'Pendiente' ? '' : totalesPorCategoria()[categoria].vendido }}
+                </td>
+                <td style="padding: 8px; text-align: center; border: 2px solid var(--color-principal); font-weight: bold">
+                  {{ remitoEnDetalle().estado === 'Pendiente' ? '' : totalesPorCategoria()[categoria].devuelto }}
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
       </div>
+
+      <p style="margin: 0 0 10px; text-align: right; font-size: 1.5em !important; font-weight: bold">
+        Total entregado: <strong>{{ totalEntregadoRemito() }}</strong> {{ configService.nombreProductoPlural }}
+      </p>
 
       <div style="margin-top: 30px; display: flex; justify-content: space-between">
         <div style="width: 45%; border-top: 1px dashed #000; padding-top: 10px">
@@ -7438,6 +7634,9 @@ export class RemitosComponent {
   remitoLiquidacion = signal<any | null>(null);
   itemsLiquidacion = signal<any[]>([]);
   totalNeto = signal<number>(0);
+  // El modal de liquidación también sirve para corregir una ya cerrada
+  editandoLiquidacion = computed(() => this.remitoLiquidacion()?.estado === 'Cerrado');
+  totalLiquidacionOriginal = 0;
   ticketImpresion = signal<any | null>(null);
   dropdownAbierto = signal<string>('');
   terminoBusqueda = signal<string>('');
@@ -7445,6 +7644,26 @@ export class RemitosComponent {
   remitoEnDetalle = signal<any>(null);
   itemsEnDetalle = signal<any[]>([]);
   itemsAgrupados = signal<{ [key: string]: any[] }>({});
+
+  // Totales de piezas por sección para el remito (Adri: no contar a mano)
+  totalesPorCategoria = computed(() => {
+    const suma = (items: any[], campo: string) =>
+      items.reduce((s, it) => s + (Number(it[campo]) || 0), 0);
+    const res: { [cat: string]: { entregado: number; vendido: number; devuelto: number } } = {};
+    for (const [cat, items] of Object.entries(this.itemsAgrupados())) {
+      res[cat] = {
+        entregado: suma(items, 'cantidad_entregada'),
+        vendido: suma(items, 'cantidad_vendida'),
+        devuelto: suma(items, 'cantidad_devuelta'),
+      };
+    }
+    return res;
+  });
+
+  totalEntregadoRemito = computed(() =>
+    this.itemsEnDetalle().reduce((s, it) => s + (Number(it.cantidad_entregada) || 0), 0),
+  );
+
   modoImpresion = signal<'remito' | 'ticket' | ''>('');
   remitoEnEdicion = signal<any | null>(null);
 
@@ -7460,6 +7679,7 @@ export class RemitosComponent {
   comisionVendedor: number = 25;
   busquedaDevolucion = signal<string>('');
   mostrarDropdownDevolucion = signal<boolean>(false);
+  categoriaDevolucion = signal<string>(''); // '' = todas
 
   // --- Devoluciones parciales (sin liquidar) ---
   devolucionVendedor = signal<{ id: number; nombre: string } | null>(null);
@@ -7597,10 +7817,24 @@ export class RemitosComponent {
     return filtrarPorRelevancia(filtrados, busqueda, (p) => p.codigo, (p) => [p.nombre, p.categoria, p.material]);
   });
 
-  // Códigos en calle de los remitos seleccionados, filtrados por la búsqueda
+  // Categorías que aparecen en los remitos tildados (para el selector del paso 3)
+  categoriasLiquidacion = computed(() =>
+    [...new Set(this.gruposLiquidacion().map((g) => g.categoria))].sort((a, b) =>
+      a.localeCompare(b),
+    ),
+  );
+
+  // Códigos de la categoría elegida (las tarjetas del paso 3 muestran solo estos)
+  gruposVisiblesLiquidacion = computed(() => {
+    const cat = this.categoriaDevolucion();
+    const grupos = this.gruposLiquidacion();
+    return cat ? grupos.filter((g) => g.categoria === cat) : grupos;
+  });
+
+  // Códigos en calle de los remitos seleccionados (de la categoría elegida), filtrados por la búsqueda
   // (primero los que coinciden por código: "AR" muestra los AR antes que un AN "ÁRBOL...")
   gruposFiltradosDevolucion = computed(() =>
-    filtrarPorRelevancia(this.gruposLiquidacion(), this.busquedaDevolucion(), (g) => g.codigo, (g) => [g.nombre]),
+    filtrarPorRelevancia(this.gruposVisiblesLiquidacion(), this.busquedaDevolucion(), (g) => g.codigo, (g) => [g.nombre]),
   );
 
   // Códigos que la vendedora tiene en calle (todos sus remitos pendientes), filtrados
@@ -8020,6 +8254,82 @@ export class RemitosComponent {
     this.itemsLiquidacion.set([]);
   }
 
+  abrirEdicionLiquidacion(remito: any) {
+    this.remitoService.getLiquidacionRemito(remito.id).subscribe({
+      next: (liq) => {
+        const items = liq.items
+          .map((item: any) => {
+            const previa = item.devuelta_previa || 0;
+            return {
+              ...item,
+              devuelta_previa: previa,
+              pendiente: item.cantidad_entregada - previa,
+              cantidad_vendida: item.cantidad_vendida || 0,
+              cantidad_devuelta: item.devuelta_liquidacion || 0,
+            };
+          })
+          .sort((a: any, b: any) =>
+            a.codigo.localeCompare(b.codigo, undefined, { numeric: true, sensitivity: 'base' }),
+          );
+        this.totalLiquidacionOriginal = liq.total_rendir || 0;
+        this.comisionPorcentaje = liq.comision ?? this.configService.comisionDefault;
+        this.itemsLiquidacion.set(items);
+        this.remitoLiquidacion.set(remito); // al final, así el modal abre ya cargado
+        this.calcularTotalNeto();
+      },
+      error: (e) => {
+        console.error('getLiquidacionRemito', e);
+        const msg = typeof e?.error?.error === 'string' ? e.error.error : `No se pudo cargar la liquidación (HTTP ${e?.status ?? '?'}).`;
+        Swal.fire('Error', msg, 'error');
+      },
+    });
+  }
+
+  async guardarEdicionLiquidacion() {
+    const remito = this.remitoLiquidacion();
+    if (!remito) return;
+    const fmt = (n: number) => '$' + Math.round(n).toLocaleString('es-AR');
+
+    const result = await Swal.fire({
+      title: `¿Guardar los cambios del remito #${remito.id}?`,
+      html:
+        `Total a rendir: ${fmt(this.totalLiquidacionOriginal)} → <b>${fmt(this.totalNeto())}</b>` +
+        `<br><br>Los pagos cargados no se tocan.`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, guardar',
+      cancelButtonText: 'Volver',
+      confirmButtonColor: this.configService.config()?.negocio.colorPrincipal,
+    });
+    if (!result.isConfirmed) return;
+
+    Swal.fire({ title: 'Guardando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    const payload = {
+      items: this.itemsLiquidacion().map((i) => ({
+        producto_id: i.producto_id,
+        cantidad_devuelta: i.cantidad_devuelta,
+      })),
+      comision: this.comisionPorcentaje,
+    };
+
+    this.remitoService.editarLiquidacion(remito.id, payload).subscribe({
+      next: () => {
+        Swal.fire(
+          'Listo',
+          'Liquidación corregida. Si ya le habías mandado el ticket, generalo de nuevo.',
+          'success',
+        );
+        this.cerrarModalLiquidacion();
+        this.cerrarDetalle();
+        this.cargarHistorialRemitos();
+        this.cargarDatosBase();
+      },
+      error: (e) =>
+        Swal.fire('No se pudo guardar', e?.error?.error || 'Error al editar la liquidación.', 'error'),
+    });
+  }
+
   actualizarCantidades(index: number, tipo: 'vendida' | 'devuelta') {
     const items = this.itemsLiquidacion();
     const item = items[index];
@@ -8066,6 +8376,11 @@ export class RemitosComponent {
     }
     // ------------------------------------------
     const totalRendirCalculado = this.totalNeto();
+
+    if (this.editandoLiquidacion()) {
+      this.guardarEdicionLiquidacion();
+      return;
+    }
 
     const datosCierre = {
       items: this.itemsLiquidacion(),
@@ -8115,6 +8430,8 @@ export class RemitosComponent {
     this.comisionVendedor = this.configService.comisionDefault;
     this.remitosSeleccionados.set([]);
     this.gruposLiquidacion.set([]);
+    this.categoriaDevolucion.set('');
+    this.busquedaDevolucion.set('');
     this.totalNetoVendedor.set(0);
     this.liquidacionVendedor.set({ id: vend.id!, nombre: vend.nombre });
     this.remitoService.getPendientesVendedor(vend.id!).subscribe({
@@ -8326,6 +8643,8 @@ export class RemitosComponent {
     this.remitosPendientesVendedor.set([]);
     this.remitosSeleccionados.set([]);
     this.gruposLiquidacion.set([]);
+    this.categoriaDevolucion.set('');
+    this.busquedaDevolucion.set('');
   }
 
   estaRemitoSeleccionado(id: number): boolean {
@@ -8365,6 +8684,7 @@ export class RemitosComponent {
           mapa[it.codigo] = {
             codigo: it.codigo,
             nombre: it.nombre,
+            categoria: it.categoria || 'Sin Categoría',
             totalPendiente: 0,
             totalDevuelto: 0,
             slots: [],
@@ -8386,6 +8706,9 @@ export class RemitosComponent {
       a.codigo.localeCompare(b.codigo, undefined, { numeric: true, sensitivity: 'base' }),
     );
     this.gruposLiquidacion.set(grupos);
+    // Si destildó los remitos que tenían la categoría elegida, volvemos a "todas"
+    const cat = this.categoriaDevolucion();
+    if (cat && !grupos.some((g: any) => g.categoria === cat)) this.categoriaDevolucion.set('');
     this.calcularTotalNetoVendedor();
   }
 
@@ -8437,6 +8760,51 @@ export class RemitosComponent {
       showConfirmButton: false,
       timer: 1200,
     });
+  }
+
+  // Paso 3 con teclado: elegís la categoría, escribís el número y Enter = devuelve 1.
+  // "AN0148", "an148" y "148" (con Anillos elegido) son el mismo código.
+  devolverPorEnter(event: Event) {
+    event.preventDefault();
+    const termino = this.busquedaDevolucion().trim();
+    if (!termino) return;
+
+    const categoria = this.categoriaDevolucion();
+    const aviso = (title: string) =>
+      Swal.fire({ toast: true, position: 'top-end', icon: 'warning', title, showConfirmButton: false, timer: 2500 });
+
+    const candidatos = this.gruposVisiblesLiquidacion().filter((g) =>
+      this.coincideCodigo(g.codigo || '', termino),
+    );
+    if (candidatos.length === 0) {
+      aviso(`${termino} no está en calle${categoria ? ' en ' + categoria : ''} (remitos tildados)`);
+      return;
+    }
+    if (candidatos.length > 1) {
+      const codigos = candidatos.map((g) => g.codigo).join(', ');
+      aviso(`Hay varios (${codigos}). Elegí la categoría o escribí el código completo.`);
+      return;
+    }
+
+    const grupo = candidatos[0];
+    const yaDevuelto = grupo.totalDevuelto || 0;
+    if (yaDevuelto + 1 > grupo.totalPendiente) {
+      aviso(`De ${grupo.codigo} ya cargaste los ${grupo.totalPendiente} que tenía en calle`);
+      return;
+    }
+
+    this.distribuirTotal(grupo, yaDevuelto + 1);
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: 'success',
+      title: `Devuelve ${grupo.codigo} (${yaDevuelto + 1} de ${grupo.totalPendiente})`,
+      showConfirmButton: false,
+      timer: 1200,
+    });
+    // Queda listo para el próximo número
+    this.busquedaDevolucion.set('');
+    this.mostrarDropdownDevolucion.set(false);
   }
 
   // Edición manual de un remito puntual dentro del código
@@ -8596,6 +8964,7 @@ export class RemitosComponent {
     this.remitoService.reabrirRemito(remito.id).subscribe({
       next: () => {
         Swal.fire('Reabierto', 'Ya podés editarlo y volver a liquidarlo.', 'success');
+        this.cerrarDetalle();
         this.cargarHistorialRemitos();
         this.cargarDatosBase();
       },

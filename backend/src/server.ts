@@ -1177,47 +1177,63 @@ app.put("/api/remitos/:id/pagar", async (req, res) => {
   }
 });
 
+
+// ============================================================
+// LIQUIDACIÓN: helpers compartidos por reabrir y editar
+// ============================================================
+
+// Devoluciones parciales activas de un remito, por producto
+async function parcialesRemito(remitoId: number | string): Promise<Record<number, number>> {
+  const filas = await db.all(
+    `SELECT di.producto_id, SUM(di.cantidad) as cant
+     FROM DevolucionItems di JOIN Devoluciones d ON d.id = di.devolucion_id
+     WHERE di.remito_id = ? AND d.estado = 'Activa'
+     GROUP BY di.producto_id`,
+    [remitoId],
+  );
+  const mapa: Record<number, number> = {};
+  for (const f of filas) mapa[f.producto_id] = f.cant;
+  return mapa;
+}
+
+// Deshace el movimiento de stock de la liquidación. No toca las devoluciones parciales
+// ni la cabecera del remito. Se llama dentro de una transacción ya abierta.
+async function deshacerItemsLiquidacion(remitoId: number | string) {
+  const items = await db.all(
+    `SELECT producto_id, cantidad_devuelta, cantidad_vendida
+     FROM Remitos_Items WHERE remito_id = ?`,
+    [remitoId],
+  );
+  const parcialMap = await parcialesRemito(remitoId);
+  for (const it of items) {
+    const parcial = Math.min(parcialMap[it.producto_id] || 0, it.cantidad_devuelta);
+    const devLiquidacion = it.cantidad_devuelta - parcial;
+    await db.run(
+      `UPDATE Productos SET stock_disponible = stock_disponible - ?, stock_real = stock_real + ? WHERE id = ?`,
+      [devLiquidacion, it.cantidad_vendida, it.producto_id],
+    );
+    await db.run(
+      `UPDATE Remitos_Items SET cantidad_devuelta = ?, cantidad_vendida = 0 WHERE remito_id = ? AND producto_id = ?`,
+      [parcial, remitoId, it.producto_id],
+    );
+  }
+}
+
 // REABRIR UNA LIQUIDACIÓN YA CERRADA (revierte el movimiento de stock)
 app.put("/api/remitos/:id/reabrir", async (req, res) => {
   const remitoId = req.params.id;
+  let enTransaccion = false;
   try {
-    const cab = await db.get(`SELECT id, estado FROM Remitos WHERE id = ?`, [
-      remitoId,
-    ]);
+    const cab = await db.get(`SELECT id, estado FROM Remitos WHERE id = ?`, [remitoId]);
     if (!cab) return res.status(404).json({ error: "Remito no encontrado." });
     if (cab.estado !== "Cerrado")
       return res.status(400).json({ error: "El remito no está cerrado." });
 
     await db.run("BEGIN TRANSACTION");
+    enTransaccion = true;
 
-    const items = await db.all(
-      `SELECT producto_id, cantidad_devuelta, cantidad_vendida
-       FROM Remitos_Items WHERE remito_id = ?`,
-      [remitoId],
-    );
-    const parciales = await db.all(
-      `SELECT di.producto_id, SUM(di.cantidad) as cant
-       FROM DevolucionItems di JOIN Devoluciones d ON d.id = di.devolucion_id
-       WHERE di.remito_id = ? AND d.estado = 'Activa'
-       GROUP BY di.producto_id`,
-      [remitoId],
-    );
-    const parcialMap: Record<number, number> = {};
-    for (const p of parciales) parcialMap[p.producto_id] = p.cant;
-
-    for (const it of items) {
-      // Solo se revierte lo de la liquidación; las devoluciones parciales se mantienen
-      const parcial = Math.min(parcialMap[it.producto_id] || 0, it.cantidad_devuelta);
-      const devLiquidacion = it.cantidad_devuelta - parcial;
-      await db.run(
-        `UPDATE Productos SET stock_disponible = stock_disponible - ?, stock_real = stock_real + ? WHERE id = ?`,
-        [devLiquidacion, it.cantidad_vendida, it.producto_id],
-      );
-      await db.run(
-        `UPDATE Remitos_Items SET cantidad_devuelta = ?, cantidad_vendida = 0 WHERE remito_id = ? AND producto_id = ?`,
-        [parcial, remitoId, it.producto_id],
-      );
-    }
+    // Solo se revierte lo de la liquidación; las devoluciones parciales se mantienen
+    await deshacerItemsLiquidacion(remitoId);
 
     // Los pagos NO se borran: quedan en la tabla Pagos y se recuperan al volver a cerrar.
     // Si era de cuenta corriente, lo que tenía aplicado vuelve a la bolsa (se recalcula solo).
@@ -1229,10 +1245,108 @@ app.put("/api/remitos/:id/reabrir", async (req, res) => {
     await db.run("COMMIT");
     res.json({ mensaje: "Remito reabierto correctamente." });
   } catch (error: any) {
-    await db.run("ROLLBACK");
-    res
-      .status(500)
-      .json({ error: error.message || "Error al reabrir el remito." });
+    if (enTransaccion) await db.run("ROLLBACK");
+    res.status(500).json({ error: error.message || "Error al reabrir el remito." });
+  }
+});
+
+// DATOS DE UNA LIQUIDACIÓN CERRADA (para precargar el modal de edición)
+app.get("/api/remitos/:id/liquidacion", async (req, res) => {
+  try {
+    const cab = await db.get(
+      `SELECT id, estado, comision, total_rendir FROM Remitos WHERE id = ?`,
+      [req.params.id],
+    );
+    if (!cab) return res.status(404).json({ error: "Remito no encontrado." });
+    if (cab.estado !== "Cerrado")
+      return res.status(400).json({ error: "Este remito no está liquidado." });
+
+    const items = await db.all(
+      `SELECT ri.producto_id, ri.cantidad_entregada, ri.cantidad_vendida, ri.cantidad_devuelta,
+              CASE WHEN ri.precio > 0 THEN ri.precio ELSE p.precio END as precio,
+              p.nombre, p.codigo, p.categoria, p.material
+       FROM Remitos_Items ri JOIN Productos p ON ri.producto_id = p.id
+       WHERE ri.remito_id = ?`,
+      [req.params.id],
+    );
+    const parcialMap = await parcialesRemito(req.params.id);
+
+    res.json({
+      comision: cab.comision,
+      total_rendir: cab.total_rendir,
+      items: items.map((it: any) => {
+        const previa = Math.min(parcialMap[it.producto_id] || 0, it.cantidad_devuelta);
+        return { ...it, devuelta_previa: previa, devuelta_liquidacion: it.cantidad_devuelta - previa };
+      }),
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Error al obtener la liquidación." });
+  }
+});
+
+// EDITAR UNA LIQUIDACIÓN CERRADA (deshace y vuelve a liquidar en una sola transacción)
+app.put("/api/remitos/:id/editar-liquidacion", async (req, res) => {
+  const remitoId = Number(req.params.id);
+  const { items, comision } = req.body;
+  let enTransaccion = false;
+  try {
+    const cab = await db.get(`SELECT estado FROM Remitos WHERE id = ?`, [remitoId]);
+    if (!cab) return res.status(404).json({ error: "Remito no encontrado." });
+    if (cab.estado !== "Cerrado")
+      return res.status(400).json({ error: "Este remito no está liquidado." });
+
+    const com = Number(comision);
+    if (!(com >= 0 && com <= 100))
+      return res.status(400).json({ error: "La comisión tiene que estar entre 0 y 100." });
+
+    const devMap: Record<number, number> = {};
+    for (const it of items || []) devMap[it.producto_id] = Number(it.cantidad_devuelta) || 0;
+
+    // Si algo pasa de "devuelto" a "vendido", esa pieza tiene que seguir en el local
+    const actuales = await db.all(
+      `SELECT ri.producto_id, ri.cantidad_entregada, ri.cantidad_devuelta, p.codigo, p.stock_disponible
+       FROM Remitos_Items ri JOIN Productos p ON p.id = ri.producto_id
+       WHERE ri.remito_id = ?`,
+      [remitoId],
+    );
+    const parcialMap = await parcialesRemito(remitoId);
+    const faltantes: string[] = [];
+    for (const it of actuales) {
+      const parcial = Math.min(parcialMap[it.producto_id] || 0, it.cantidad_devuelta);
+      const devAntes = it.cantidad_devuelta - parcial;
+      const devAhora = Math.min(Math.max(devMap[it.producto_id] || 0, 0), it.cantidad_entregada - parcial);
+      const delta = devAhora - devAntes;
+      if (delta < 0 && it.stock_disponible + delta < 0) {
+        faltantes.push(`${it.codigo} (hay ${it.stock_disponible} en el local)`);
+      }
+    }
+    if (faltantes.length > 0) {
+      return res.status(400).json({
+        error: `No se puede pasar a vendido algo que ya no está en el local: ${faltantes.join(", ")}. Seguramente salió en otro remito.`,
+      });
+    }
+
+    await db.run("BEGIN TRANSACTION");
+    enTransaccion = true;
+
+    await deshacerItemsLiquidacion(remitoId);
+    const total = await cerrarItemsRemito(remitoId, devMap, com);
+
+    // Sigue Cerrado y con la misma fecha_liquidacion: no cambia de lugar en la cuenta corriente.
+    // Los pagos no se tocan; la cuenta corriente se recalcula sola.
+    await db.run(
+      `UPDATE Remitos SET comision=?, total_rendir=?,
+       abonado=(SELECT COALESCE(SUM(monto),0) FROM Pagos WHERE remito_id=Remitos.id)
+       WHERE id=?`,
+      [com, total, remitoId],
+    );
+
+    await db.run("COMMIT");
+    res.json({ mensaje: "Liquidación corregida.", total_rendir: total });
+  } catch (error: any) {
+    if (enTransaccion) await db.run("ROLLBACK");
+    console.error(error);
+    res.status(500).json({ error: error.message || "Error al editar la liquidación." });
   }
 });
 

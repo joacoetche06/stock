@@ -50,6 +50,9 @@ export class RemitosComponent {
   remitoLiquidacion = signal<any | null>(null);
   itemsLiquidacion = signal<any[]>([]);
   totalNeto = signal<number>(0);
+  // El modal de liquidación también sirve para corregir una ya cerrada
+  editandoLiquidacion = computed(() => this.remitoLiquidacion()?.estado === 'Cerrado');
+  totalLiquidacionOriginal = 0;
   ticketImpresion = signal<any | null>(null);
   dropdownAbierto = signal<string>('');
   terminoBusqueda = signal<string>('');
@@ -667,6 +670,82 @@ export class RemitosComponent {
     this.itemsLiquidacion.set([]);
   }
 
+  abrirEdicionLiquidacion(remito: any) {
+    this.remitoService.getLiquidacionRemito(remito.id).subscribe({
+      next: (liq) => {
+        const items = liq.items
+          .map((item: any) => {
+            const previa = item.devuelta_previa || 0;
+            return {
+              ...item,
+              devuelta_previa: previa,
+              pendiente: item.cantidad_entregada - previa,
+              cantidad_vendida: item.cantidad_vendida || 0,
+              cantidad_devuelta: item.devuelta_liquidacion || 0,
+            };
+          })
+          .sort((a: any, b: any) =>
+            a.codigo.localeCompare(b.codigo, undefined, { numeric: true, sensitivity: 'base' }),
+          );
+        this.totalLiquidacionOriginal = liq.total_rendir || 0;
+        this.comisionPorcentaje = liq.comision ?? this.configService.comisionDefault;
+        this.itemsLiquidacion.set(items);
+        this.remitoLiquidacion.set(remito); // al final, así el modal abre ya cargado
+        this.calcularTotalNeto();
+      },
+      error: (e) => {
+        console.error('getLiquidacionRemito', e);
+        const msg = typeof e?.error?.error === 'string' ? e.error.error : `No se pudo cargar la liquidación (HTTP ${e?.status ?? '?'}).`;
+        Swal.fire('Error', msg, 'error');
+      },
+    });
+  }
+
+  async guardarEdicionLiquidacion() {
+    const remito = this.remitoLiquidacion();
+    if (!remito) return;
+    const fmt = (n: number) => '$' + Math.round(n).toLocaleString('es-AR');
+
+    const result = await Swal.fire({
+      title: `¿Guardar los cambios del remito #${remito.id}?`,
+      html:
+        `Total a rendir: ${fmt(this.totalLiquidacionOriginal)} → <b>${fmt(this.totalNeto())}</b>` +
+        `<br><br>Los pagos cargados no se tocan.`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, guardar',
+      cancelButtonText: 'Volver',
+      confirmButtonColor: this.configService.config()?.negocio.colorPrincipal,
+    });
+    if (!result.isConfirmed) return;
+
+    Swal.fire({ title: 'Guardando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    const payload = {
+      items: this.itemsLiquidacion().map((i) => ({
+        producto_id: i.producto_id,
+        cantidad_devuelta: i.cantidad_devuelta,
+      })),
+      comision: this.comisionPorcentaje,
+    };
+
+    this.remitoService.editarLiquidacion(remito.id, payload).subscribe({
+      next: () => {
+        Swal.fire(
+          'Listo',
+          'Liquidación corregida. Si ya le habías mandado el ticket, generalo de nuevo.',
+          'success',
+        );
+        this.cerrarModalLiquidacion();
+        this.cerrarDetalle();
+        this.cargarHistorialRemitos();
+        this.cargarDatosBase();
+      },
+      error: (e) =>
+        Swal.fire('No se pudo guardar', e?.error?.error || 'Error al editar la liquidación.', 'error'),
+    });
+  }
+
   actualizarCantidades(index: number, tipo: 'vendida' | 'devuelta') {
     const items = this.itemsLiquidacion();
     const item = items[index];
@@ -713,6 +792,11 @@ export class RemitosComponent {
     }
     // ------------------------------------------
     const totalRendirCalculado = this.totalNeto();
+
+    if (this.editandoLiquidacion()) {
+      this.guardarEdicionLiquidacion();
+      return;
+    }
 
     const datosCierre = {
       items: this.itemsLiquidacion(),
@@ -1296,6 +1380,7 @@ export class RemitosComponent {
     this.remitoService.reabrirRemito(remito.id).subscribe({
       next: () => {
         Swal.fire('Reabierto', 'Ya podés editarlo y volver a liquidarlo.', 'success');
+        this.cerrarDetalle();
         this.cargarHistorialRemitos();
         this.cargarDatosBase();
       },
